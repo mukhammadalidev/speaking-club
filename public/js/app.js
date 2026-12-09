@@ -230,9 +230,26 @@ function renderRooms() {
         </div>
       </div>
       ${r.topic ? `<div class="bio">${escapeHtml(r.topic)}</div>` : ''}
-      <div class="tags"><span class="tag">${LANG_NAMES[r.language] || r.language}</span>${r.isPrivate ? '<span class="tag">🔒 Private</span>' : ''}</div>
+      <div class="tags"><span class="tag">${LANG_NAMES[r.language] || r.language}</span>${r.isPrivate ? '<span class="tag">🔒 Private</span>' : ''}${r.inviteCode ? `<span class="tag" style="font-family:monospace;letter-spacing:1px">${r.inviteCode}</span>` : ''}</div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-sm" data-copy="${r.inviteCode || ''}" title="Copy invite link">📋 Invite</button>
+      </div>
     </div>`).join('');
-  grid.querySelectorAll('.card').forEach(c => c.onclick = () => openRoom(c.dataset.rid));
+  grid.querySelectorAll('.card').forEach(c => c.onclick = (e) => {
+    if (e.target.closest('[data-copy]')) return; // don't open room when clicking invite btn
+    openRoom(c.dataset.rid);
+  });
+  grid.querySelectorAll('[data-copy]').forEach(btn => btn.onclick = (e) => {
+    e.stopPropagation();
+    const code = btn.dataset.copy;
+    if (!code) return;
+    const url = location.origin + '/room.html?room=' + encodeURIComponent(code);
+    navigator.clipboard.writeText(url).then(() => {
+      btn.textContent = '✅ Copied!';
+      setTimeout(() => btn.textContent = '📋 Invite', 1500);
+      toast('Invite link copied!');
+    }).catch(() => toast('Copy failed', 'error'));
+  });
 }
 
 // ===== Profile =====
@@ -302,6 +319,17 @@ async function init() {
   $('#searchLang').onchange = renderDirectory;
   $('#matchBtn').onclick = suggestMatch;
   $('#createRoomBtn').onclick = () => { $('#roomModal').classList.add('open'); $('#rmName').value=''; $('#rmTopic').value=''; $('#rmError').classList.remove('show'); };
+  $('#joinInviteBtn').onclick = () => { $('#joinInviteModal').classList.add('open'); $('#joinInviteCode').value=''; $('#joinInviteError').classList.remove('show'); };
+  $('#joinInviteSubmit').onclick = async () => {
+    const code = $('#joinInviteCode').value.trim().toUpperCase();
+    if (!code) { showJoinInviteError('Enter an invite code'); return; }
+    try {
+      const { room } = await api('/rooms/invite/' + encodeURIComponent(code));
+      $('#joinInviteModal').classList.remove('open');
+      openRoom(room.id);
+    } catch (e) { showJoinInviteError(e.message); }
+  };
+  function showJoinInviteError(msg) { const el = $('#joinInviteError'); el.textContent = msg; el.classList.add('show'); }
   $('#rmCreate').onclick = async () => {
     const name = $('#rmName').value.trim();
     if (!name) { $('#rmError').textContent = 'Room name required.'; $('#rmError').classList.add('show'); return; }

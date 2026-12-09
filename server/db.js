@@ -114,8 +114,10 @@ export function getRoomById(id) { return db.rooms[id] || null; }
 
 export function createRoom(data) {
   const id = 'r-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const inviteCode = makeInviteCode();
   const room = {
     id,
+    inviteCode,
     name: data.name,
     topic: data.topic || 'Free conversation',
     language: data.language || 'en',
@@ -127,6 +129,23 @@ export function createRoom(data) {
   db.rooms[id] = room;
   saveDB();
   return room;
+}
+
+// 6-char uppercase code (no ambiguous chars like 0/O/1/I) for easy sharing.
+const INVITE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function makeInviteCode() {
+  let code = '';
+  for (let i = 0; i < 6; i++) code += INVITE_CHARS[Math.floor(Math.random() * INVITE_CHARS.length)];
+  // ensure uniqueness
+  while (Object.values(db.rooms).some(r => r.inviteCode === code)) {
+    code = '';
+    for (let i = 0; i < 6; i++) code += INVITE_CHARS[Math.floor(Math.random() * INVITE_CHARS.length)];
+  }
+  return code;
+}
+
+export function getRoomByInvite(code) {
+  return Object.values(db.rooms).find(r => r.inviteCode === String(code).toUpperCase().trim()) || null;
 }
 
 export function updateRoom(id, patch) {

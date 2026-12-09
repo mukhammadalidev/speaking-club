@@ -6,7 +6,8 @@ import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import {
   getUsers, getUserById, getUserByUsername, createUser, updateUser,
-  setOnline, publicUser, getRooms, getRoomById, createRoom, updateRoom, deleteRoom,
+  setOnline, publicUser, getRooms, getRoomById, getRoomByInvite,
+  createRoom, updateRoom, deleteRoom,
   LANGUAGES,
 } from './db.js';
 
@@ -124,11 +125,18 @@ app.get('/api/users/suggest', auth, (req, res) => {
 // ---- Rooms ----
 app.get('/api/rooms', (_req, res) => {
   const rooms = Object.values(getRooms()).map(r => ({
-    id: r.id, name: r.name, topic: r.topic, language: r.language,
+    id: r.id, inviteCode: r.inviteCode, name: r.name, topic: r.topic, language: r.language,
     hostId: r.hostId, createdAt: r.createdAt, isPrivate: !!r.isPrivate,
     memberCount: r.members.length,
   }));
   res.json({ rooms });
+});
+
+// Join by invite code
+app.get('/api/rooms/invite/:code', (req, res) => {
+  const r = getRoomByInvite(req.params.code);
+  if (!r) return res.status(404).json({ error: 'Invalid invite code' });
+  res.json({ room: { id: r.id, inviteCode: r.inviteCode, name: r.name, topic: r.topic, language: r.language, isPrivate: !!r.isPrivate } });
 });
 
 app.get('/api/rooms/:id', (req, res) => {
@@ -223,8 +231,15 @@ io.on('connection', (socket) => {
       room.members = room.members.filter(m => m.userId !== uid);
       updateRoom(rid, { members: room.members });
       io.to(rid).emit('room:members', { roomId: rid, members: room.members.map(m => publicUser(getUserById(m.userId))) });
-      // Auto-delete empty rooms (except keep seed-ish? no, clean up)
-      if (room.members.length === 0) deleteRoom(rid);
+      // Keep empty rooms around for a while so invite links stay valid.
+      // Clean up rooms empty for >24h.
+      const emptyMs = Date.now() - (room.lastEmptyAt || 0);
+      if (room.members.length === 0) {
+        if (!room.lastEmptyAt) updateRoom(rid, { lastEmptyAt: Date.now() });
+        else if (emptyMs > 24 * 60 * 60 * 1000) deleteRoom(rid);
+      } else {
+        if (room.lastEmptyAt) updateRoom(rid, { lastEmptyAt: null });
+      }
     });
     setOnline(uid, false);
     io.emit('presence', { userId: uid, online: false });
@@ -241,7 +256,13 @@ function leaveRoom(socket, roomId) {
   room.members = room.members.filter(m => m.userId !== userId);
   updateRoom(roomId, { members: room.members });
   io.to(roomId).emit('room:members', { roomId, members: room.members.map(m => publicUser(getUserById(m.userId))) });
-  if (room.members.length === 0) deleteRoom(roomId);
+  // Keep empty rooms for a while so invite links stay valid (cleanup after 24h empty).
+  if (room.members.length === 0) {
+    if (!room.lastEmptyAt) updateRoom(roomId, { lastEmptyAt: Date.now() });
+    else if (Date.now() - room.lastEmptyAt > 24 * 60 * 60 * 1000) deleteRoom(roomId);
+  } else if (room.lastEmptyAt) {
+    updateRoom(roomId, { lastEmptyAt: null });
+  }
 }
 
 server.listen(PORT, () => {
