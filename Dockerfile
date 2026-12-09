@@ -12,7 +12,9 @@ RUN npm ci --omit=dev
 # Copy source
 COPY server ./server
 COPY public ./public
-COPY data ./data
+
+# data/ is created at runtime (gitignored)
+RUN mkdir -p /app/data
 
 EXPOSE 3000
 
