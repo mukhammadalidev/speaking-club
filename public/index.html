@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TalkNest — Practice Speaking with Real People</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎙️</text></svg>">
+</head>
+<body>
+  <!-- Nav -->
+  <nav class="nav">
+    <div class="logo"><span class="dot"></span> TalkNest</div>
+    <div class="tabs" id="navTabs">
+      <button class="tab active" data-view="directory">🌍 Find People</button>
+      <button class="tab" data-view="rooms">💬 Rooms</button>
+      <button class="tab" data-view="profile">👤 Profile</button>
+    </div>
+    <div class="spacer"></div>
+    <div id="navUser"></div>
+    <button class="btn btn-primary btn-sm" id="navAuthBtn">Sign in</button>
+  </nav>
+
+  <div class="container">
+    <!-- Directory view -->
+    <div class="view active" id="view-directory">
+      <div class="hero">
+        <h1>Practice speaking with real humans,<br>anywhere on Earth 🌍</h1>
+        <p>Search the global directory, find a partner who speaks your target language, and jump into a live conversation room together.</p>
+        <div class="badges">
+          <span class="badge">🌐 190+ countries</span>
+          <span class="badge">🗣️ 20 languages</span>
+          <span class="badge">🎧 Voice & video</span>
+          <span class="badge">⚡ Real-time rooms</span>
+        </div>
+      </div>
+
+      <div class="section-title"><h2>Global directory</h2><span class="muted" id="dirCount"></span></div>
+      <div class="toolbar">
+        <input class="input" id="searchName" placeholder="Search by name...">
+        <select class="input" id="searchLang"><option value="">Any language</option></select>
+        <input class="input" id="searchCountry" placeholder="Country (e.g. Japan)">
+        <button class="btn" id="searchBtn">Search</button>
+        <button class="btn btn-ghost" id="clearSearchBtn">Clear</button>
+        <span class="spacer"></span>
+        <button class="btn btn-primary" id="matchBtn">🎯 Suggest partners for me</button>
+      </div>
+      <div class="grid cols-3" id="directoryGrid"></div>
+    </div>
+
+    <!-- Rooms view -->
+    <div class="view" id="view-rooms">
+      <div class="section-title" style="margin-top:8px"><h2>Live conversation rooms</h2></div>
+      <div class="toolbar">
+        <input class="input" id="roomSearch" placeholder="Search rooms...">
+        <button class="btn" id="createRoomBtn">➕ Create room</button>
+        <span class="spacer"></span>
+        <button class="btn btn-ghost btn-sm" id="refreshRoomsBtn">↻ Refresh</button>
+      </div>
+      <div class="grid cols-2" id="roomsGrid"></div>
+    </div>
+
+    <!-- Profile view -->
+    <div class="view" id="view-profile">
+      <div class="section-title" style="margin-top:8px"><h2>Your profile</h2></div>
+      <div class="card" style="max-width:560px">
+        <div id="profileForm"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth modal -->
+  <div class="modal-overlay" id="authModal">
+    <div class="modal">
+      <h3 id="authTitle">Welcome back</h3>
+      <p class="sub" id="authSub">Sign in to start practicing.</p>
+      <div id="authBody"></div>
+      <div class="error" id="authError"></div>
+      <div class="switch-auth">
+        <span id="authSwitchText">New here?</span> <a href="#" id="authSwitchLink">Create an account</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create room modal -->
+  <div class="modal-overlay" id="roomModal">
+    <div class="modal">
+      <h3>Create a room</h3>
+      <p class="sub">Name it, pick a language, invite people.</p>
+      <div class="field"><label>Room name</label><input class="input" id="rmName" placeholder="e.g. Morning English chat"></div>
+      <div class="field"><label>Topic</label><input class="input" id="rmTopic" placeholder="e.g. Travel, movies, daily life"></div>
+      <div class="field"><label>Language</label><select class="input" id="rmLang"></select></div>
+      <div class="field"><label>Who can join</label><select class="input" id="rmPrivate"><option value="">Anyone</option><option value="1">Only people I invite</option></select></div>
+      <button class="btn btn-primary" id="rmCreate" style="width:100%;margin-top:6px">Create room</button>
+      <div class="error" id="rmError"></div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "speaking-practise-real-humans",
+  "version": "1.0.0",
+  "description": "Global speaking practice platform - find real humans anywhere in the world and practice speaking in real-time rooms",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test test/"
+  },
+  "keywords": ["speaking", "language", "practice", "webrtc", "socket.io"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  }
+}

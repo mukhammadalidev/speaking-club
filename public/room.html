@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Room — TalkNest</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎙️</text></svg>">
+</head>
+<body>
+  <nav class="nav">
+    <div class="logo" onclick="location.href='/'" style="cursor:pointer"><span class="dot"></span> TalkNest</div>
+    <div class="spacer"></div>
+    <span id="roomTitle" class="sub" style="color:var(--muted);font-size:13px"></span>
+    <div class="spacer"></div>
+    <button class="btn btn-danger btn-sm" id="leaveBtn">← Leave room</button>
+  </nav>
+
+  <div class="container" style="padding-top:18px">
+    <div class="room-layout">
+      <!-- Main: voice/video + speaking panel -->
+      <div class="room-main">
+        <div class="head">
+          <div><h2 id="roomName">Loading room…</h2><div class="sub" id="roomMeta"></div></div>
+        </div>
+        <div class="body" id="peersBody"></div>
+
+        <div class="speaking-panel" id="speakingPanel">
+          <div class="sp-head">
+            <b>🎙️ Live speaking practice</b>
+            <div style="display:flex;gap:6px;align-items:center">
+              <select id="spLang" class="input" style="width:auto;padding:4px 8px;font-size:12px"></select>
+              <button class="btn btn-sm" id="spBtn">🎤 Start speaking</button>
+            </div>
+          </div>
+          <div class="sp-transcript" id="spTranscript"><span class="lang">(Your speech appears here as live text. Press Start, then speak into the mic.)</span></div>
+        </div>
+
+        <div class="controls">
+          <button class="ctl-btn" id="micBtn" title="Mic">🎤</button>
+          <button class="ctl-btn" id="camBtn" title="Camera">📷</button>
+          <button class="ctl-btn" id="shareBtn" title="Share screen">🖥️</button>
+          <button class="ctl-btn" id="audioTestBtn" title="Test your mic">🔊</button>
+        </div>
+      </div>
+
+      <!-- Side: members + chat -->
+      <div class="room-side">
+        <div class="head"><b style="font-size:14px">Members</b><span class="sub" id="memberCount" style="margin-left:auto"></span></div>
+        <div class="body" id="membersBody" style="max-height:180px;flex:0 0 auto"></div>
+        <div class="head" style="border-top:1px solid var(--border)"><b style="font-size:14px">Chat</b></div>
+        <div class="chat-msgs" id="chatMsgs"></div>
+        <div class="typing" id="typingInd"></div>
+        <div class="chat-input">
+          <input class="input" id="chatInput" placeholder="Type a message…">
+          <button class="btn btn-primary" id="chatSend">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/room.js"></script>
+</body>
+</html>
